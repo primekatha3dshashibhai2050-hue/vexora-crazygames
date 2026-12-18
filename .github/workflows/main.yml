@@ -13,10 +13,28 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Organize project folders
+        run: |
+          mkdir -p src/components src/services src/types src/utils public/assets/aistudio
+          [ -f "App.tsx" ] && sed -i '1s/^Import /import /' App.tsx
+          for f in AdOverlays.tsx Board2DCanvas.tsx BrandLogo.tsx Cube3DCanvas.tsx GameModals.tsx HomeScreen.tsx LoadingScreen.tsx TopHud.tsx; do
+            [ -f "$f" ] && mv "$f" src/components/
+          done
+          [ -f "admobService.ts" ] && mv admobService.ts src/services/
+          [ -f "game.ts" ] && mv game.ts src/types/
+          for f in puzzleGenerator.ts sound.ts; do
+            [ -f "$f" ] && mv "$f" src/utils/
+          done
+          for f in App.tsx main.tsx index.css; do
+            [ -f "$f" ] && mv "$f" src/
+          done
+          [ -f "1797217478630_8ca8484e.png" ] && cp 1797217478630_8ca8484e.png public/assets/aistudio/
+          sed -i 's|src="/main.tsx"|src="/src/main.tsx"|g' index.html
+
       - run: npm install --legacy-peer-deps
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
           name: crazygames-dist
           path: dist
-          
